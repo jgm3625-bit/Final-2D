@@ -4,11 +4,12 @@ using UnityEngine.SceneManagement;
 
 public class GameController : MonoBehaviour
 {
-    [SerializeField] private HUD _hud;
+    [SerializeField] private NewHUD _hud;
     [SerializeField] private StartGameUI _startGameUI;
     [SerializeField] private GameOverUI _gameOverUI;
     [SerializeField] private Player _player;
     [SerializeField] private float _maxTimeSeconds;
+    [SerializeField] private List<GameObject> _requiredItems;
     // Add a member variable that's a LIST (or ARRAY) of all of the objects
     //      that the player is required to kick.
     // This variable should be editable from the inspector.
@@ -23,7 +24,7 @@ public class GameController : MonoBehaviour
     private void Start()
     {
         SetGameEnabled(false);
-
+        _hud.SetRequiredItems(_requiredItems);
         // Tell the HUD what the required items are.
     }
 
@@ -74,8 +75,9 @@ public class GameController : MonoBehaviour
         SetGameEnabled(false);
 
         // Calculate the player's total points.
-
+        int totalPoints = (_commonPoints * 1) + (_uncommonPoints * 3) + (_rarePoints * 5);
         // Tell the GameOverUI.
+        _gameOverUI.Activate(_commonPoints, _uncommonPoints, _rarePoints, totalPoints);
     }
 
     // ------------------------------------------------------------------------
@@ -89,13 +91,25 @@ public class GameController : MonoBehaviour
     // ------------------------------------------------------------------------
     // You will need to ADD PARAMETERS to this method to represent the GameObject
     //  kicked and the rarity of that object.
-    public void Kicked()
+    public void Kicked(GameObject item, ItemRarity rarity)
     {
         // Use a switch statement.
         // Based on the rarity of the object kicked, change the number of points
         //      for that rarity category.
-        
-
+        switch (rarity)
+        {
+            case ItemRarity.Common:
+                _commonPoints++;
+                break;
+            case ItemRarity.Uncommon:
+                _uncommonPoints++;
+                break;
+            case ItemRarity.Rare:
+                _rarePoints++;
+                break;
+        }
+        _hud.KickedItem(item);
+        _hud.UpdatePointsText(_commonPoints, _uncommonPoints, _rarePoints);
         // Tell the HUD what item was kicked, and how many points we now have.
         
     }
