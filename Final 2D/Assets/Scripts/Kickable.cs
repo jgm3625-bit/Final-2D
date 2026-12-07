@@ -14,6 +14,7 @@ public class Kickable : MonoBehaviour
     [SerializeField] private GameObject _explosionVfxPrefab;
     // Add a member variable to represent this item's rarity.
     [SerializeField] private ItemRarity _rarity;
+    public ItemRarity Rarity => _rarity;
     private bool _wasKicked;
     private GameController _gameController;
 
